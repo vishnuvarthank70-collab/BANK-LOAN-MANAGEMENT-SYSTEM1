@@ -1,0 +1,138 @@
+# -------------------------------
+# BANK LOAN MANAGEMENT SYSTEM
+# -------------------------------
+
+customers = [ ]
+
+def add_customer():
+    print("\n--- Add New Loan Customer ---")
+    name = input("Enter Customer Name: ")
+    loan_type = input("Enter Loan Type (Education/Gold/Home/Personal): ").capitalize()
+    loan_amount = float(input("Enter Loan Amount: "))
+    repaid_amount = float(input("Enter Repaid Amount: "))
+
+    customer = {
+        "name": name,
+        "loan_type": loan_type,
+        "loan_amount": loan_amount,
+        "repaid_amount": repaid_amount
+    }
+
+    customers.append(customer)
+    print(" Customer added successfully!\n")
+
+
+def dashboard():
+    if not customers:
+        print("\n No customer data available!\n")
+        return
+
+    total_people = len(customers)
+    total_loan = 0
+    total_repaid = 0
+    total_pending = 0
+
+    category_total = {}
+
+    for c in customers:
+        total_loan += c["loan_amount"]
+        total_repaid += c["repaid_amount"]
+        pending = c["loan_amount"] - c["repaid_amount"]
+        total_pending += pending
+
+        if c["loan_type"] in category_total:
+            category_total[c["loan_type"]] += c["loan_amount"]
+        else:
+            category_total[c["loan_type"]] = c["loan_amount"]
+
+    repaid_people = 0
+    pending_people = 0
+
+    for c in customers:
+        if c["repaid_amount"] >= c["loan_amount"]:
+            repaid_people += 1
+        else:
+            pending_people += 1
+
+    print("\n========== BANK MANAGER DASHBOARD ==========")
+    print(" Total People Took Loan:", total_people)
+    print(" Total Loan Given: ₹", total_loan)
+
+    print("\n Category Wise Loan Amount:")
+    for k, v in category_total.items():
+        print(f"   {k} Loan: ₹ {v}")
+
+    print("\n Total Repaid Amount: ₹", total_repaid)
+    print(" Total Pending Amount: ₹", total_pending)
+
+    print("\n Repaid Customers:", repaid_people)
+    print(" Pending Customers:", pending_people)
+    print("===========================================\n")
+
+
+#  NEW FUNCTION – INDIVIDUAL CUSTOMER CHECK
+def search_customer():
+    if not customers:
+        print("\n No customer data available!\n")
+        return
+
+    search_name = input("\nEnter Customer Name to Search: ").lower()
+
+    found = False
+    for c in customers:
+        if c["name"].lower() == search_name:
+            pending = c["loan_amount"] - c["repaid_amount"]
+
+            print("\n------ CUSTOMER LOAN DETAILS ------")
+            print(" Name:", c["name"])
+            print(" Loan Type:", c["loan_type"])
+            print(" Loan Amount: ₹", c["loan_amount"])
+            print(" Repaid Amount: ₹", c["repaid_amount"])
+            print(" Pending Amount: ₹", pending)
+
+            if pending == 0:
+                print(" Loan Status:  Fully Repaid")
+            else:
+                print(" Loan Status: Pending")
+
+            print("-----------------------------------\n")
+            found = True
+            break
+
+    if not found:
+        print("\nCustomer Not Found!\n")
+
+
+def sample_data():
+    customers.extend([
+        {"name": "Ravi", "loan_type": "Education", "loan_amount": 200000, "repaid_amount": 80000},
+        {"name": "Sita", "loan_type": "Gold", "loan_amount": 150000, "repaid_amount": 150000},
+        {"name": "Arun", "loan_type": "Home", "loan_amount": 500000, "repaid_amount": 200000},
+        {"name": "Meena", "loan_type": "Personal", "loan_amount": 100000, "repaid_amount": 50000}
+    ])
+    print("Sample data loaded successfully!\n")
+
+
+while True:
+    print("======= BANK LOAN SYSTEM =======")
+    print("1. Add New Loan Customer")
+    print("2. View Manager Dashboard")
+    print("3. Load Sample Data")
+    print("4. Search Individual Customer")
+    print("5. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        add_customer()
+    elif choice == "2":
+        dashboard()
+    elif choice == "3":
+        sample_data()
+    elif choice == "4":
+        search_customer()
+    elif choice == "5":
+        print("\n Exiting Program.")
+        break
+    else:
+        print("\n Invalid Choice! Try Again.\n")
