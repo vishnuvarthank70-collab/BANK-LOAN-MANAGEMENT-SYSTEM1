@@ -1,138 +1,146 @@
+loans = [ ]
+
 # -------------------------------
-# BANK LOAN MANAGEMENT SYSTEM
+# LOAD DATA FROM FILE AT START
 # -------------------------------
+try:
+    with open("loan_data.txt", "r") as file:
+        for line in file:
+            name, loan_category, amount, repaid = line.strip().split(",")
+            loans.append({
+                "name": name,
+                "loan_category": loan_category,
+                "loan_amount": int(amount),
+                "repaid": int(repaid)
+            })
+except FileNotFoundError:
+    print("No old data found. New file will be created.")
 
-customers = [ ]
 
-def add_customer():
-    print("\n--- Add New Loan Customer ---")
-    name = input("Enter Customer Name: ")
-    loan_type = input("Enter Loan Type (Education/Gold/Home/Personal): ").capitalize()
-    loan_amount = float(input("Enter Loan Amount: "))
-    repaid_amount = float(input("Enter Repaid Amount: "))
+# -------------------------------
+# ADD LOAN
+# -------------------------------
+def add_loan():
+    name = input("Enter Name: ").capitalize()
+    loan_category = input("Enter Loan Category: ").capitalize()
+    amount = int(input("Enter Loan Amount: "))
+    repaid = int(input("Enter Repaid Amount: "))
 
-    customer = {
+    loan = {
         "name": name,
-        "loan_type": loan_type,
-        "loan_amount": loan_amount,
-        "repaid_amount": repaid_amount
+        "loan_category": loan_category,
+        "loan_amount": amount,
+        "repaid": repaid
     }
 
-    customers.append(customer)
-    print(" Customer added successfully!\n")
+    loans.append(loan)
+
+    #  FILE SAVE
+    with open("loan_data.txt", "a") as file:
+        file.write(f"{name},{loan_category},{amount},{repaid}\n")
+
+    print(" Loan Added & Saved Permanently")
 
 
-def dashboard():
-    if not customers:
-        print("\n No customer data available!\n")
+# -------------------------------
+# VIEW SUMMARY
+# -------------------------------
+def view_summary():
+    if len(loans) == 0:
+        print("\n No data found to show Bank Summary")
         return
 
-    total_people = len(customers)
-    total_loan = 0
-    total_repaid = 0
-    total_pending = 0
+    total_people = len(loans)
+    total_amount = sum(loan["loan_amount"] for loan in loans)
+    total_repaid = sum(loan["repaid"] for loan in loans)
+    pending = total_amount - total_repaid
+
+    print("\n BANK SUMMARY")
+    print("Total People:", total_people)
+    print("Total Loan Amount:", total_amount)
+    print("Total Repaid:", total_repaid)
+    print("Total Pending:", pending)
+
+    #  Loan Status
+    if total_repaid >= total_amount:
+        print("Loan Status: Completed")
+    else:
+        print("Loan Status: Pending")
+
+
+# -------------------------------
+# LOAN CATEGORY REPORT
+# -------------------------------
+def category_report():
+    if len(loans) == 0:
+        print("\n No data found for Loan Category Wise Report")
+        return
 
     category_total = {}
+    for loan in loans:
+        cat = loan["loan_category"]
+        amt = loan["loan_amount"]
+        category_total[cat] = category_total.get(cat, 0) + amt
 
-    for c in customers:
-        total_loan += c["loan_amount"]
-        total_repaid += c["repaid_amount"]
-        pending = c["loan_amount"] - c["repaid_amount"]
-        total_pending += pending
-
-        if c["loan_type"] in category_total:
-            category_total[c["loan_type"]] += c["loan_amount"]
-        else:
-            category_total[c["loan_type"]] = c["loan_amount"]
-
-    repaid_people = 0
-    pending_people = 0
-
-    for c in customers:
-        if c["repaid_amount"] >= c["loan_amount"]:
-            repaid_people += 1
-        else:
-            pending_people += 1
-
-    print("\n========== BANK MANAGER DASHBOARD ==========")
-    print(" Total People Took Loan:", total_people)
-    print(" Total Loan Given: ₹", total_loan)
-
-    print("\n Category Wise Loan Amount:")
+    print("\n LOAN CATEGORY WISE REPORT")
     for k, v in category_total.items():
-        print(f"   {k} Loan: ₹ {v}")
-
-    print("\n Total Repaid Amount: ₹", total_repaid)
-    print(" Total Pending Amount: ₹", total_pending)
-
-    print("\n Repaid Customers:", repaid_people)
-    print(" Pending Customers:", pending_people)
-    print("===========================================\n")
+        print(k, ":", v)
 
 
-#  NEW FUNCTION – INDIVIDUAL CUSTOMER CHECK
-def search_customer():
-    if not customers:
-        print("\n No customer data available!\n")
+# -------------------------------
+# INDIVIDUAL SEARCH
+# -------------------------------
+def individual_check():
+    if len(loans) == 0:
+        print("\n No data found to search")
         return
 
-    search_name = input("\nEnter Customer Name to Search: ").lower()
+    name = input("Enter Name to Search: ").capitalize()
+    for loan in loans:
+        if loan["name"] == name:
+            pending = loan["loan_amount"] - loan["repaid"]
+            print("\n LOAN DETAILS")
+            print("Name:", loan["name"])
+            print("Loan Category:", loan["loan_category"])
+            print("Loan Amount:", loan["loan_amount"])
+            print("Repaid:", loan["repaid"])
+            print("Pending:", pending)
 
-    found = False
-    for c in customers:
-        if c["name"].lower() == search_name:
-            pending = c["loan_amount"] - c["repaid_amount"]
-
-            print("\n------ CUSTOMER LOAN DETAILS ------")
-            print(" Name:", c["name"])
-            print(" Loan Type:", c["loan_type"])
-            print(" Loan Amount: ₹", c["loan_amount"])
-            print(" Repaid Amount: ₹", c["repaid_amount"])
-            print(" Pending Amount: ₹", pending)
-
-            if pending == 0:
-                print(" Loan Status:  Fully Repaid")
+            #  Individual Loan Status
+            if loan["repaid"] >= loan["loan_amount"]:
+                print("Loan Status: Completed")
             else:
-                print(" Loan Status: Pending")
+                print("Loan Status: Pending")
+            return
 
-            print("-----------------------------------\n")
-            found = True
-            break
-
-    if not found:
-        print("\nCustomer Not Found!\n")
+    print(" No Record Found")
 
 
-def sample_data():
-    customers.extend([
-        {"name": "Ravi", "loan_type": "Education", "loan_amount": 200000, "repaid_amount": 80000},
-        {"name": "Sita", "loan_type": "Gold", "loan_amount": 150000, "repaid_amount": 150000},
-        {"name": "Arun", "loan_type": "Home", "loan_amount": 500000, "repaid_amount": 200000},
-        {"name": "Meena", "loan_type": "Personal", "loan_amount": 100000, "repaid_amount": 50000}
-    ])
-    print("Sample data loaded successfully!\n")
-
-
+# -------------------------------
+# MAIN MENU
+# -------------------------------
 while True:
-    print("======= BANK LOAN SYSTEM =======")
-    print("1. Add New Loan Customer")
-    print("2. View Manager Dashboard")
-    print("3. Load Sample Data")
-    print("4. Search Individual Customer")
+    print("\n===== BANK LOAN MANAGEMENT SYSTEM =====")
+    print("1. Add New Loan")
+    print("2. View Bank Summary")
+    print("3. Loan Category Wise Report")
+    print("4. Individual Loan Check")
     print("5. Exit")
 
     choice = input("Enter your choice: ")
 
     if choice == "1":
-        add_customer()
+        add_loan()
     elif choice == "2":
-        dashboard()
+        view_summary()
     elif choice == "3":
-        sample_data()
+        category_report()
     elif choice == "4":
-        search_customer()
+        individual_check()
     elif choice == "5":
-        print("\n Exiting Program.")
+        print(" Program Closed")
         break
     else:
-        print("\n Invalid Choice! Try Again.\n")
+        print(" Invalid Choice")
+    
+    
